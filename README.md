@@ -7,7 +7,7 @@ A full-stack FastAPI web app with a beautiful UI featuring **Chef Nirmala**, you
 ## ✨ Features
 
 - 🔐 User authentication (register / login / logout) with JWT cookies
-- 💬 Multi-turn AI chat with Chef Nirmala (Gemini 2.0 Flash + LangGraph memory)
+- 💬 Multi-turn AI chat with Chef Nirmala (Gemini 2.5 Flash lite + LangGraph memory)
 - 📸 Fridge photo upload → ingredient detection → recipe suggestions
 - 🔍 Real-time web search via Tavily for up-to-date recipes
 - 🗃️ PostgreSQL database — saves all chat sessions & history
