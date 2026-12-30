@@ -1,6 +1,7 @@
 import base64
 import uuid
 from typing import Optional
+from google.cloud import storage
 
 from fastapi import APIRouter, Depends, Request, Form, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -53,10 +54,12 @@ def web_search(query: str) -> str:
     results = tavily_client.search(query)
     return str(results)
 
-model = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash-lite",
-    google_api_key=settings.GOOGLE_API_KEY,
-)
+if settings.USE_VERTEX:
+    model = ChatGoogleGenerativeAI(model=settings.GEMINI_MODEL, vertexai=True,
+                                   project=settings.GCP_PROJECT, location="global")
+else:
+    model = ChatGoogleGenerativeAI(model=settings.GEMINI_MODEL,
+                                   google_api_key=settings.GOOGLE_API_KEY)
 
 agent = create_react_agent(
     model=model,
@@ -155,6 +158,9 @@ async def chat_api(
         img_bytes = await image.read()
         img_b64 = base64.b64encode(img_bytes).decode("utf-8")
         mime = image.content_type or "image/jpeg"
+        if settings.GCS_BUCKET:
+            name = f"uploads/{user_info['user_id']}/{uuid.uuid4()}"
+            storage.Client().bucket(settings.GCS_BUCKET).blob(name).upload_from_string(img_bytes, content_type=mime)
         human_msg = HumanMessage(content=[
             {"type": "text", "text": message or "Analyse the image and identify ingredients. Suggest Indian recipes."},
             {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{img_b64}"}},
